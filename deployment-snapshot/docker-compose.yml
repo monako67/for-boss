@@ -1,0 +1,58 @@
+services:
+  indexer:
+    build:
+      context: .
+      target: full
+    image: career-advisor:api
+    user: "0:0"
+    command: ["python3", "update_vectors.py"]
+    restart: "no"
+    environment:
+      VECTORS_PATH: /app/vectors/vectors.json
+      DOCS_PATH: /app/docs
+    volumes:
+      - vector_storage:/app/vectors
+      - corpus_storage:/app/docs:ro
+      - model_cache:/app/model_cache
+
+  bot:
+    image: career-advisor:api
+    build:
+      context: .
+      target: full
+    restart: unless-stopped
+    deploy:
+      replicas: 3
+    depends_on:
+      indexer:
+        condition: service_completed_successfully
+    ports:
+      - "8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      VECTORS_PATH: /app/vectors/vectors.json
+      DOCS_PATH: /app/docs
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - vector_storage:/app/vectors:ro
+      - corpus_storage:/app/docs:ro
+      - model_cache:/app/model_cache:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 120s
+
+volumes:
+  vector_storage:
+    external: true
+    name: rag_vectors_production
+  corpus_storage:
+    external: true
+    name: rag_corpus_production
+  model_cache:
+    name: career_advisor_model_cache

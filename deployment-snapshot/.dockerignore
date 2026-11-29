@@ -1,0 +1,11 @@
+**
+!*.py
+!requirements*.txt
+!rag/
+!rag/*.py
+!tests/
+!tests/*.py
+**/.env
+**/.env.*
+**/__pycache__
+**/*.pyc
