@@ -1,2 +1,3 @@
--r requirements-full.txt
+-r requirements-api.txt
+httpx>=0.27,<1
 coverage>=7

@@ -14,3 +14,8 @@ __pycache__/
 .env.*
 htmlcov/
 
+
+vectors.json
+vectors/
+vector_store.json
+.venv-check/

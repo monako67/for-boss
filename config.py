@@ -33,10 +33,13 @@ LOG_PATH = ROOT / "agent.log"
 MAX_STEPS = 2
 RAG_THRESHOLD = 0.18
 
-DOCS_DIR = ROOT / 'docs'
+DOCS_DIR = Path(os.getenv('DOCS_PATH', str(ROOT / 'docs')))
 VECTOR_FILE = ROOT / 'vectors.json'
 HISTORY_FILE = ROOT / 'chat_history.json'
 LOG_FILE = ROOT / 'career_bot.log'
+VECTOR_FILE = Path(
+    os.getenv("VECTORS_PATH", str(ROOT / "vectors.json"))
+)
 EMBEDDING_MODEL = 'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2'
 TOP_K = 3
 MIN_SIMILARITY = 0.35
@@ -52,4 +55,3 @@ def require_credentials() -> str:
             "и укажите токен API."
         )
     return GIGACHAT_CREDENTIALS
-
